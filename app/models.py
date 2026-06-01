@@ -54,7 +54,12 @@ class Call(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     contacted_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Relationships
     clinic = relationship("Clinic", back_populates="calls")
+    assessment = relationship("UrgencyAssessment", back_populates="call", uselist=False, cascade="all, delete-orphan")
+    appointment = relationship("Appointment", back_populates="call", uselist=False, cascade="all, delete-orphan")
+    alerts = relationship("Alert", back_populates="call", cascade="all, delete-orphan")
+
 
 class UrgencyAssessment(Base):
     __tablename__ = "urgency_assessments"
