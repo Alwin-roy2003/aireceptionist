@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register your clinic — AI Receptionist</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <div class="auth-shell">
+            <div class="auth-card">
+                <div class="auth-brand">
+                    <svg class="auth-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5.5c-2 0-3.5-1.5-6-1.5-2 0-3.5 1-3.5 3.5 0 4.5 2 14 4.5 14 1.5 0 2-3 5-3s3.5 3 5 3c2.5 0 4.5-9.5 4.5-14 0-2.5-1.5-3.5-3.5-3.5-2.5 0-4 1.5-6 1.5z"/>
+                    </svg>
+                    <h1 class="auth-title">Register your clinic</h1>
+                    <p class="auth-sub">Set up your AI after-hours receptionist in 30 seconds</p>
+                </div>
+
+                {% if error %}
+                <div class="error" role="alert">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" action="/register" class="auth-form" novalidate>
+                    <label class="field">
+                        <span class="field-label">Clinic name</span>
+                        <input type="text" name="name" required autofocus placeholder="Berlin Dental Care" autocomplete="organization">
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Email</span>
+                        <input type="email" name="email" required placeholder="clinic@example.com" autocomplete="email">
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Password</span>
+                        <input type="password" name="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Doctor alert phone (optional)</span>
+                        <input type="tel" name="doctor_alert_phone" placeholder="+49 ..." autocomplete="tel">
+                        <small class="field-help">Number that gets alarm-called for urgent cases. You can add this later in Settings.</small>
+                    </label>
+                    <button type="submit" class="primary block">Create clinic</button>
+                </form>
+
+                <p class="auth-footer-note">
+                    Already have an account? <a href="/login">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>AI Receptionist</span>
+            <span class="footer-meta">After-hours patient call handling</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
 """HTML page routes (server-rendered with Jinja2)."""
+import bcrypt
 import json
 from datetime import datetime, timedelta, UTC
 from typing import Optional
@@ -57,6 +58,63 @@ async def login(
             {"error": "Invalid email or password"},
             status_code=401,
         )
+    token = create_access_token(subject=str(clinic.id))
+    response = RedirectResponse(url="/", status_code=302)
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        max_age=60 * 60 * 24,
+    )
+    return response
+
+
+@router.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request):
+    return templates.TemplateResponse(request, "register.html", {"error": None})
+
+
+@router.post("/register")
+async def register(
+    request: Request,
+    name: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    doctor_alert_phone: str = Form(""),
+    timezone: str = Form("Europe/Berlin"),
+    db: Session = Depends(get_db),
+):
+    if len(password) < 8:
+        return templates.TemplateResponse(
+            request,
+            "register.html",
+            {"error": "Password must be at least 8 characters."},
+            status_code=400,
+        )
+
+    existing = db.query(models.Clinic).filter(models.Clinic.email == email).first()
+    if existing:
+        return templates.TemplateResponse(
+            request,
+            "register.html",
+            {"error": "A clinic with this email is already registered."},
+            status_code=400,
+        )
+
+    hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    clinic = models.Clinic(
+        name=name,
+        email=email,
+        hashed_password=hashed,
+        doctor_alert_phone=doctor_alert_phone or None,
+        timezone=timezone or "Europe/Berlin",
+        business_hours={},
+    )
+    db.add(clinic)
+    db.commit()
+    db.refresh(clinic)
+
     token = create_access_token(subject=str(clinic.id))
     response = RedirectResponse(url="/", status_code=302)
     response.set_cookie(
