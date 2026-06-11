@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401
-from app.api.routes import auth, web
+from app.api.routes import auth, vapi, web
 from app.core.database import Base, engine
 
 
@@ -29,6 +29,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(auth.router)
 app.include_router(web.router, tags=["web"])
+app.include_router(vapi.router)
 
 
 @app.get("/api/status")
